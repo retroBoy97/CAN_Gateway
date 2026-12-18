@@ -1,5 +1,5 @@
 // Tank ECU: reads the fuel level sender (potentiometer), drives the low-fuel warning (LED),
-// sends its status on CAN and applies new settings sent by the Pi (see Messages.md)
+// sends its status on CAN and applies new settings sent by the Pi
 
 #include <SPI.h>       // Arduino's built-in SPI support
 #include <mcp2515.h>   // autowp-mcp2515 library: MCP2515 commands
@@ -19,13 +19,13 @@ const uint32_t STATUS_ID        = 0x100;  // Arduino -> Pi: fuel status
 const uint32_t SET_PARAMETER_ID = 0x200;  // Pi -> Arduino: set parameter
 const uint32_t REPLY_ID         = 0x201;  // Arduino -> Pi: reply
 
-// Parameter IDs (byte 0 of 0x200)
+// Parameter IDs (byte 0 of 0x200): Indicates which parameter the pi wants to change
 const uint8_t PARAMETER_THRESHOLD = 0x01; // low-fuel threshold, %
 const uint8_t PARAMETER_DELAY     = 0x02; // time between two status messages, x100 ms
 
 // Reply status (byte 1 of 0x201)
 const uint8_t STATUS_ACCEPTED = 0x00;
-const uint8_t STATUS_REFUSED  = 0x01; // value out of range
+const uint8_t STATUS_REFUSED  = 0x01; // value out of range!
 const uint8_t STATUS_UNKNOWN  = 0x02; // unknown parameter ID
 
 // Allowed ranges and defaults
@@ -76,19 +76,19 @@ void setup() {
   // Reset the MCP2515 and check it answers
   if (!(mcp2515.reset() == MCP2515::ERROR_OK)) {
     Serial.println("MCP2515 not responding: check VCC, GND, CS, SI, SO, SCK");
-    while (true) {}                // stop here on purpose
+    while (true) {}                // stop here 
   }
 
   // Bus speed: 500 kbit/s, calculated from the 8 MHz crystal
   if (!(mcp2515.setBitrate(CAN_500KBPS, MCP_8MHZ) == MCP2515::ERROR_OK)) {
     Serial.println("setBitrate failed");
-    while (true) {}                // stop here on purpose
+    while (true) {}                // stop here 
   }
 
   // Normal mode: real communication on the CAN wires
   if (!(mcp2515.setNormalMode() == MCP2515::ERROR_OK)) {
     Serial.println("normal mode failed");
-    while (true) {}                // stop here on purpose
+    while (true) {}                // stop here 
   }
 
   // INT: interrupt when it falls to 0 (a message is waiting)
@@ -138,7 +138,7 @@ void loop() {
     Serial.println("send failed");
   }
 
-  // 4) Wait before the next status (the Pi can change delay_time)
+  // 4) Wait before the next status
   delay(delay_time);
 }
 
