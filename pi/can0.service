@@ -1,0 +1,20 @@
+# Brings can0 up at 500 kbit/s as soon as the MCP2515 driver has created it.
+# Install: sudo cp can0.service /etc/systemd/system/ && sudo systemctl enable --now can0.service
+
+[Unit]
+Description=CAN interface can0 at 500 kbit/s
+# Start only once the can0 device exists, stop if it disappears
+BindsTo=sys-subsystem-net-devices-can0.device
+After=sys-subsystem-net-devices-can0.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# "-": ignore the error if can0 is already down (settings can only change while down)
+ExecStartPre=-/usr/bin/ip link set can0 down
+# restart-ms 100: after a bus-off, the driver restarts the controller by itself after 100 ms
+ExecStart=/usr/bin/ip link set can0 up type can bitrate 500000 restart-ms 100
+ExecStop=/usr/bin/ip link set can0 down
+
+[Install]
+WantedBy=sys-subsystem-net-devices-can0.device
